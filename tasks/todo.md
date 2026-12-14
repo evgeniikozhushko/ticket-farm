@@ -919,3 +919,20 @@ Remaining work is all dashboard-driven and must be performed in Vercel/Atlas/Cle
 - Investigation and plan only; no production settings or application code changed. Existing work preserved.
 - Blank-screen symptom has not been independently reproduced with an authenticated account. Root cause remains a hypothesis pending browser/session evidence.
 - A Clerk-owned required-org flow is also valid, but would require adapting onboarding to that ownership model. App-owned onboarding best matches the existing implementation and platform-admin access without an org.
+
+# Production dependency audit fix
+
+## Plan
+
+- [x] Create an isolated worktree from `main` on `fix/dependency-audit`.
+- [x] Upgrade the MongoDB driver and resolve the vulnerable transitive `cross-spawn` version.
+- [x] Run the production audit and full release checks against a disposable replica set.
+- [x] Review the dependency diff and record the verification results.
+
+## Review
+
+- Upgraded the MongoDB Node.js driver from 7.0.0 to 7.10.0. Updated the transitive cross-spawn resolution from 7.0.6 to 7.1.2 through the existing dependency ranges, with no override.
+- The frozen-lockfile install and `git diff --check` passed.
+- `pnpm check:release` passed against the disposable MongoDB 8.2.12 replica set at 127.0.0.1:27187 using the CI placeholder environment. Lint, TypeScript, 36 test files and 289 tests with no skips, the production audit, and the Turbopack build passed.
+- The production audit reported zero critical or high findings and four moderate findings.
+- After this fix merges into main, bring main into the History branch and rerun its release check. The History production index and read-only P0 checks remain operator tasks.
